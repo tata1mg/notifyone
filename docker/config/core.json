@@ -45,7 +45,7 @@
       "AWS_SECRET_ACCESS_KEY": "test"
     },
     "SUBSCRIBE_TO": {
-      "QUEUE_NAME": "e2e-status",
+      "QUEUE_NAME": "notifyone-status",
       "SUBSCRIBERS_COUNT": 1
     },
     "SUBSCRIBE_DELAY_SECONDS": 1
@@ -60,7 +60,7 @@
     },
     "EMAIL": {
       "ASYNC_CHANNEL": {
-        "QUEUE_NAME": "e2e-email"
+        "QUEUE_NAME": "notifyone-email"
       },
       "SYNC_CHANNEL": {
         "HOST": "http://handler:9403"
@@ -68,7 +68,7 @@
     },
     "SMS": {
       "ASYNC_CHANNEL": {
-        "QUEUE_NAME": "e2e-sms"
+        "QUEUE_NAME": "notifyone-sms"
       },
       "SYNC_CHANNEL": {
         "HOST": "http://handler:9403"
@@ -76,7 +76,7 @@
     },
     "PUSH": {
       "ASYNC_CHANNEL": {
-        "QUEUE_NAME": "e2e-push"
+        "QUEUE_NAME": "notifyone-push"
       },
       "SYNC_CHANNEL": {
         "HOST": "http://handler:9403"
@@ -84,7 +84,7 @@
     },
     "WHATSAPP": {
       "ASYNC_CHANNEL": {
-        "QUEUE_NAME": "e2e-whatsapp"
+        "QUEUE_NAME": "notifyone-whatsapp"
       },
       "SYNC_CHANNEL": {
         "HOST": "http://handler:9403"
@@ -94,7 +94,7 @@
   "CONTENT_LOG": {
     "S3": {
       "AWS_REGION": "eu-west-2",
-      "BUCKET_NAME": "e2e-contentlogs",
+      "BUCKET_NAME": "notifyone-contentlogs",
       "AWS_ENDPOINT_URL": "http://moto:5000",
       "MAX_POOL_CONNECTIONS": 5
     }
@@ -109,15 +109,15 @@
     },
     "SUBSCRIBE_TO": {
       "HIGH_PRIORITY": {
-        "QUEUE_NAME": "e2e-high_priority",
+        "QUEUE_NAME": "notifyone-high_priority",
         "SUBSCRIBERS_COUNT": 1
       },
       "MEDIUM_PRIORITY": {
-        "QUEUE_NAME": "e2e-medium_priority",
+        "QUEUE_NAME": "notifyone-medium_priority",
         "SUBSCRIBERS_COUNT": 1
       },
       "LOW_PRIORITY": {
-        "QUEUE_NAME": "e2e-low_priority",
+        "QUEUE_NAME": "notifyone-low_priority",
         "SUBSCRIBERS_COUNT": 1
       }
     },

@@ -1,0 +1,11 @@
+# Added to the root docker-compose.yml by run.sh. Paths are relative to the root.
+services:
+  fake-provider:
+    image: notifyone-e2e-fake-provider
+    build:
+      context: ./e2e
+      dockerfile_inline: |
+        FROM python:3.9-slim-bookworm
+        COPY fake_provider.py /
+        CMD ["python3", "-u", "/fake_provider.py"]
+    ports: ["127.0.0.1:19500:9500"]

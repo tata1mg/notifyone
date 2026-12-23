@@ -1,0 +1,10 @@
+{
+  "appUrl": "",
+  "communicationAppUrlPort": 8000,
+  "emailEventsUpdate": "",
+  "previewEmailEvent": "",
+  "sentry": {
+    "dns": ""
+  },
+  "serverDomain": "http://localhost:9402"
+}
