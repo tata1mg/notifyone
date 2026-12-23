@@ -1,0 +1,65 @@
+{
+  "NAME": "notifyone_handler",
+  "HOST": "0.0.0.0",
+  "PORT": 9403,
+  "WORKERS": 1,
+  "DEBUG": true,
+  "SQS": {
+    "PUBLISH": {
+      "LOGGING": {
+        "QUEUE_NAME": "e2e-status"
+      }
+    },
+    "SUBSCRIBE": {
+      "SMS": {
+        "QUEUE_NAME": "e2e-sms",
+        "MAX_MESSAGES": 5,
+        "SUBSCRIBERS_COUNT": 1
+      },
+      "EMAIL": {
+        "QUEUE_NAME": "e2e-email",
+        "MAX_MESSAGE": 5,
+        "SUBSCRIBERS_COUNT": 1
+      },
+      "PUSH": {
+        "QUEUE_NAME": "e2e-push",
+        "MAX_MESSAGES": 5,
+        "SUBSCRIBERS_COUNT": 1
+      },
+      "WHATSAPP": {
+        "QUEUE_NAME": "e2e-whatsapp",
+        "MAX_MESSAGE": 5,
+        "SUBSCRIBERS_COUNT": 1
+      }
+    }
+  },
+  "SQS_AUTH": {
+    "AWS_ACCESS_KEY_ID": "test",
+    "AWS_SECRET_ACCESS_KEY": "test",
+    "SQS_REGION": "eu-west-2",
+    "SQS_ENDPOINT_URL": "http://moto:5000"
+  },
+  "TIMEOUT": 30,
+  "SENTRY": {
+    "DSN": ""
+  },
+  "APM": {
+    "SERVER_URL": "http://localhost:8200",
+    "ENVIRONMENT": "staging",
+    "ENABLED": false,
+    "SECRET_TOKEN": "",
+    "SERVER_TIMEOUT": "30s",
+    "SPAN_FRAMES_MIN_DURATION": "10ms",
+    "TRANSACTION_SAMPLE_RATE": 0.1
+  },
+  "ENABLED_CHANNELS": [
+    "SMS",
+    "EMAIL",
+    "PUSH",
+    "WHATSAPP"
+  ],
+  "NOTIFYONE_CORE": {
+    "HOST": "http://core:9402",
+    "TIMEOUT": 10
+  }
+}

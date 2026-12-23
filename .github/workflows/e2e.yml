@@ -1,0 +1,22 @@
+name: End-to-end
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  send-notification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - run: ./e2e/run.sh
+      - run: docker run --rm notifyone-e2e-handler python3 -m unittest discover -v -s tests/unit -t .
