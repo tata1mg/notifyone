@@ -6,7 +6,8 @@ x-service: &service
 
 secrets:
   ca:
-    file: ${E2E_CA_BUNDLE:-/dev/null}
+    # Empty by default. Newer Compose refuses to read /dev/null.
+    file: ${E2E_CA_BUNDLE:-./no-ca.pem}
 
 services:
   postgres:
