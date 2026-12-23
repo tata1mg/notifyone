@@ -1,4 +1,4 @@
-"""Create the queues and bucket the e2e configs name, in moto."""
+"""Create the queues and the bucket that the configs name, in moto."""
 import json
 import re
 
@@ -10,15 +10,19 @@ auth = dict(region_name="eu-west-2", endpoint_url="http://moto:5000",
 
 names = set()
 for service in ("gateway", "core", "handler"):
-    with open(f"/e2e/config/{service}.json") as f:
+    with open(f"/config/{service}.json") as f:
         names |= set(re.findall(r'"QUEUE_NAME": "([^"]+)"', f.read()))
 
 sqs = session.create_client("sqs", **auth)
 for name in sorted(names):
     sqs.create_queue(QueueName=name)
 
-session.create_client("s3", **auth).create_bucket(
-    Bucket="e2e-contentlogs",
-    CreateBucketConfiguration={"LocationConstraint": "eu-west-2"},
-)
+s3 = session.create_client("s3", **auth)
+try:
+    s3.create_bucket(
+        Bucket="notifyone-contentlogs",
+        CreateBucketConfiguration={"LocationConstraint": "eu-west-2"},
+    )
+except s3.exceptions.BucketAlreadyOwnedByYou:
+    pass
 print(json.dumps(sorted(names)))

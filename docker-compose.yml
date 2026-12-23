@@ -1,0 +1,80 @@
+# Local quick start: docker compose up --build
+# The queues and storage are emulated by moto. Not a production setup.
+name: notifyone
+
+x-build: &build
+  dockerfile: ../docker/python.Dockerfile
+  additional_contexts: { docker: ./docker }
+  secrets: [ca]
+
+secrets:
+  ca:
+    # Empty by default. Newer Compose refuses to read /dev/null.
+    file: ${CA_BUNDLE:-./docker/no-ca.pem}
+
+services:
+  postgres:
+    image: postgres:14.5
+    environment: { POSTGRES_PASSWORD: postgres }
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"], interval: 2s, retries: 30 }
+
+  redis:
+    image: redis:7-alpine
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 2s, retries: 30 }
+
+  moto:
+    image: motoserver/moto:5.0.28
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:5000/moto-api/')"]
+      interval: 2s
+      retries: 30
+
+  moto-init:
+    image: ${IMAGE_PREFIX:-notifyone}-core
+    build: { <<: *build, context: ./notifyone-core, args: { SERVICE: core } }
+    command: ["python3", "/docker/init_aws.py"]
+    depends_on:
+      moto: { condition: service_healthy }
+
+  core:
+    image: ${IMAGE_PREFIX:-notifyone}-core
+    command: ["sh", "-c", "python3 database.py upgrade && exec python3 -m app.service"]
+    ports: ["127.0.0.1:${CORE_PORT:-9402}:9402"]
+    depends_on:
+      moto-init: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request as u; u.urlopen('http://localhost:9402/apps')"]
+      interval: 2s
+      retries: 60
+
+  handler:
+    image: ${IMAGE_PREFIX:-notifyone}-handler
+    build: { <<: *build, context: ./notifyone-handler, args: { SERVICE: handler } }
+    ports: ["127.0.0.1:${HANDLER_PORT:-9403}:9403"]
+    depends_on:
+      # The Handler asks Core for the provider settings when it starts.
+      core: { condition: service_healthy }
+
+  gateway:
+    image: ${IMAGE_PREFIX:-notifyone}-gateway
+    build: { <<: *build, context: ./notifyone-gateway, args: { SERVICE: gateway } }
+    ports: ["127.0.0.1:${GATEWAY_PORT:-9401}:9401"]
+    depends_on:
+      core: { condition: service_healthy }
+
+  dashboard:
+    image: ${IMAGE_PREFIX:-notifyone}-dashboard
+    build:
+      context: ./notifyone-dashboard
+      dockerfile: ../docker/dashboard.Dockerfile
+      additional_contexts: { docker: ./docker }
+      secrets: [ca]
+    ports: ["127.0.0.1:${DASHBOARD_PORT:-8000}:8000"]
+    depends_on:
+      core: { condition: service_healthy }
+
+volumes:
+  postgres-data:

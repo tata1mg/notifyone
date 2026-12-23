@@ -1,5 +1,5 @@
-# Test image for any NotifyOne service. Build context is the service's directory.
-# Dependencies come from its uv.lock, as in CI.
+# Image for Gateway, Core and Handler in the Compose stack. Build context is the
+# service's directory. Not for production: each service has its own Dockerfile.
 FROM python:3.9-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -7,7 +7,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
 ENV UV_PROJECT_ENVIRONMENT=/usr/local UV_PYTHON_DOWNLOADS=never
-# The "ca" secret is optional: set E2E_CA_BUNDLE behind a TLS-inspecting proxy.
+# The "ca" secret is empty unless CA_BUNDLE is set, for TLS-inspecting proxies.
 RUN --mount=type=secret,id=ca \
     if [ -s /run/secrets/ca ]; then \
       export SSL_CERT_FILE=/run/secrets/ca PIP_CERT=/run/secrets/ca \
@@ -15,9 +15,9 @@ RUN --mount=type=secret,id=ca \
     fi; \
     pip install uv==0.14.0 && uv sync --locked --no-dev --inexact
 COPY . .
-# Test-only files, baked in so that no host directory has to be shared with Docker.
+# Baked in, so that no host directory has to be shared with Docker.
 ARG SERVICE
-COPY --from=e2e init_aws.py fake_provider.py /e2e/
-COPY --from=e2e config /e2e/config
-RUN cp "/e2e/config/${SERVICE}.json" config.json
+COPY --from=docker init_aws.py /docker/
+COPY --from=docker config /config
+RUN cp "/config/${SERVICE}.json" config.json
 CMD ["python3", "-m", "app.service"]

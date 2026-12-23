@@ -7,27 +7,27 @@
   "SQS": {
     "PUBLISH": {
       "LOGGING": {
-        "QUEUE_NAME": "e2e-status"
+        "QUEUE_NAME": "notifyone-status"
       }
     },
     "SUBSCRIBE": {
       "SMS": {
-        "QUEUE_NAME": "e2e-sms",
+        "QUEUE_NAME": "notifyone-sms",
         "MAX_MESSAGES": 5,
         "SUBSCRIBERS_COUNT": 1
       },
       "EMAIL": {
-        "QUEUE_NAME": "e2e-email",
+        "QUEUE_NAME": "notifyone-email",
         "MAX_MESSAGE": 5,
         "SUBSCRIBERS_COUNT": 1
       },
       "PUSH": {
-        "QUEUE_NAME": "e2e-push",
+        "QUEUE_NAME": "notifyone-push",
         "MAX_MESSAGES": 5,
         "SUBSCRIBERS_COUNT": 1
       },
       "WHATSAPP": {
-        "QUEUE_NAME": "e2e-whatsapp",
+        "QUEUE_NAME": "notifyone-whatsapp",
         "MAX_MESSAGE": 5,
         "SUBSCRIBERS_COUNT": 1
       }

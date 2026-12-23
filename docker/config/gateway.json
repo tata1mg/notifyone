@@ -30,13 +30,13 @@
       "HOST": "http://core:9402"
     },
     "HIGH_PRIORITY": {
-      "QUEUE_NAME": "e2e-high_priority"
+      "QUEUE_NAME": "notifyone-high_priority"
     },
     "MEDIUM_PRIORITY": {
-      "QUEUE_NAME": "e2e-medium_priority"
+      "QUEUE_NAME": "notifyone-medium_priority"
     },
     "LOW_PRIORITY": {
-      "QUEUE_NAME": "e2e-low_priority"
+      "QUEUE_NAME": "notifyone-low_priority"
     }
   },
   "SENTRY": {

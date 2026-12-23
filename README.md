@@ -79,19 +79,30 @@ The NotifyOne system has been seen as an integration of it's four core component
 The NotifyOne repository itself does not contain any code and implementations for all the components can be found in their respective repositories.
 
 ### Quick try-out ?
-We have created a script [notify_setup.py]() that can be used to setup the services quickly on your local system. The script sets up the `notifyone-gateway`, `notifyone-core` and `notifyone-handler` services quickly on your machine (it automatically installs dependencies and resolves connectivity between services).    
+Run the whole stack on your machine with Docker Compose. It needs Docker with Compose 2.17 or later.
 
-#### Prerequisites
-- Docker : your machine must have docker installed and running.
-- Python - your machine must have python version >= 3.7 installed on it.
+```bash
+git clone --recurse-submodules https://github.com/tata1mg/notifyone.git
+cd notifyone
+docker compose up --build -d
+```
 
-#### How to?
-- Clone the [NotifyOne](https://github.com/tata1mg/notifyone) project
-  - git clone https://github.com/tata1mg/notifyone.git
-- `cd` to notifyone directory
-  - cd notifyone
-- Run command -
-  - python3 notify_setup.py
+| Service | Address |
+|---|---|
+| Dashboard | http://localhost:8000 |
+| Gateway (send and track notifications) | http://localhost:9401/swagger/ |
+| Core (apps, events, providers) | http://localhost:9402/swagger/ |
+| Handler | http://localhost:9403 |
+
+To send a notification:
+1. Add a provider with your own credentials, and set it as the default for its channel.
+2. Run `docker compose restart handler`, so that the Handler picks the provider up now rather than within 5 minutes.
+3. Create an app and an event.
+4. Call `send-notification` on the Gateway.
+
+Stop the stack with `docker compose down`. Add `-v` to also delete the database.
+
+The queues and storage are emulated, and the settings are in `docker/config/`. This setup is for trying NotifyOne out, not for production. Behind a TLS-inspecting proxy, set `CA_BUNDLE` to a PEM file holding its root certificate.
 
 ### Production like deployment?
 - Clone the [NotifyOne](https://github.com/tata1mg/notifyone) project
