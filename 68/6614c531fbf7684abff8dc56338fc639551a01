@@ -1,0 +1,45 @@
+.github/workflows/e2e.yml
+  s_5d93b166b91fab::t_28f9f4d98d5583 1-21
+  s_5d93b166b91fab::t_9e61f5c3cee0b2 22
+e2e/fake_provider.py
+  s_5d93b166b91fab::t_1668fd87128641 1-24
+e2e/init_aws.py
+  s_5d93b166b91fab::t_1668fd87128641 1-24
+e2e/docker-compose.yml
+  s_5d93b166b91fab::t_1d96362fd1b385 29-34,40,42-43,59-64,70-75
+  s_5d93b166b91fab::t_1668fd87128641 1-28,35-39,41,44-58,65-69,76
+e2e/config/core.json
+  s_5d93b166b91fab::t_1668fd87128641 1-145
+e2e/test_send.py
+  s_5d93b166b91fab::t_1668fd87128641 1-5,8-93,95-134
+  s_5d93b166b91fab::t_2eb14231f636da 6-7,94
+e2e/config/handler.json
+  s_5d93b166b91fab::t_1668fd87128641 1-65
+e2e/Dockerfile
+  s_5d93b166b91fab::t_5146183e4255de 3
+  s_5d93b166b91fab::t_fab66c20cac36a 7-10
+  s_5d93b166b91fab::t_1d96362fd1b385 21-25
+  s_5d93b166b91fab::t_1668fd87128641 1-2,4-6,11-20,26
+e2e/config/gateway.json
+  s_5d93b166b91fab::t_1668fd87128641 1-45
+e2e/run.sh
+  s_5d93b166b91fab::t_1668fd87128641 1-18
+e2e/README.md
+  s_5d93b166b91fab::t_28f9f4d98d5583 1-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "686614c531fbf7684abff8dc56338fc639551a01",
+  "prompts": {},
+  "sessions": {
+    "s_5d93b166b91fab": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5dfb0891-f1cc-454d-92e0-24a2f18488e3",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "Prashant Mishra <prashant.mishra@1mg.com>"
+    }
+  }
+}
