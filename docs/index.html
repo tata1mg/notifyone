@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NotifyOne: open-source notifications for email, SMS, push and WhatsApp</title>
+<meta name="description" content="NotifyOne is an open-source, self-hosted notification system. Define an event once, then send it by email, SMS, push or WhatsApp with one API call.">
+<meta property="og:title" content="NotifyOne">
+<meta property="og:description" content="One API for email, SMS, push and WhatsApp. Open source and self-hosted.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tata1mg.github.io/notifyone/logo.png">
+<link rel="icon" href="logo.png">
+<style>
+:root{--bg:#fbfcfc;--card:#fff;--ink:#12201f;--muted:#53676a;--line:#dbe5e4;--accent:#0f766e;--accent-ink:#fff;--soft:#e6f3f1;--code:#0e1b1a;--code-ink:#d9ecea;--hot:#b4461f}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1413;--card:#121d1c;--ink:#e7f0ef;--muted:#9db1af;--line:#243433;--accent:#4fc3b5;--accent-ink:#06201d;--soft:#152826;--code:#081110;--code-ink:#d9ecea;--hot:#ff9a6b}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+a{color:var(--accent)}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:20px;min-height:64px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);text-decoration:none;margin-right:auto}
+.brand img{height:36px;width:auto}
+header nav a{margin-left:18px;text-decoration:none;color:var(--muted)}
+header nav a:first-child{margin-left:0}
+h1{font-size:clamp(2rem,5.5vw,3.4rem);line-height:1.1;letter-spacing:-.02em;margin:0 0 18px}
+h2{font-size:1.6rem;letter-spacing:-.01em;margin:0 0 8px}
+h3{font-size:1.05rem;margin:0 0 6px}
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+.lead{font-size:1.15rem;color:var(--muted);max-width:40em;margin:0 0 24px}
+.btn{display:inline-block;padding:10px 18px;border-radius:8px;border:1px solid var(--accent);text-decoration:none;font-weight:600;margin:0 8px 8px 0}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+pre{background:var(--code);color:var(--code-ink);border-radius:10px;padding:16px 18px;overflow-x:auto;font:13.5px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;margin:16px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;min-width:0}
+.card p{margin:0;color:var(--muted)}
+.flow{display:grid;grid-template-columns:1fr auto 1.3fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin-top:28px;text-align:center}
+.node{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 12px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.node b{display:block}
+.node small{color:var(--muted);line-height:1.45;margin-top:4px}
+.arrow{align-self:center;color:var(--accent);font-size:1.4rem}
+.lanes{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.lane{border-radius:8px;padding:10px;background:var(--soft);font-size:.92rem}
+.lane.critical{border:1px solid var(--hot);color:var(--hot)}
+@media (max-width:800px){.flow{grid-template-columns:1fr}.arrow{transform:rotate(90deg);justify-self:center}}
+.table{overflow-x:auto;margin-top:20px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+footer{padding:32px 0;color:var(--muted);font-size:.95rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="logo.png" alt="">NotifyOne</a>
+    <nav><a href="#how">How it works</a><a href="#start">Quick start</a><a href="https://github.com/tata1mg/notifyone">GitHub</a></nav>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="wrap">
+    <h1>One API for email, SMS, push and WhatsApp</h1>
+    <p class="lead">NotifyOne is an open-source notification system you run yourself. Define an event once, give it a template for each channel, and your services trigger it with a single call.</p>
+    <a class="btn primary" href="#start">Run it locally</a>
+    <a class="btn" href="https://github.com/tata1mg/notifyone">View on GitHub</a>
+<pre><code>curl http://localhost:9401/send-notification \
+  -H 'Content-Type: application/json' \
+  -d '{"event_id": 1,
+       "source_identifier": "order-service",
+       "to": {"mobile": ["9999999999"]},
+       "body": {"order_id": "A-1"}}'</code></pre>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="lead">Each event has a priority. Critical notifications skip the queues, so a backlog of bulk messages does not delay them.</p>
+    <div class="flow">
+      <div class="node"><b>Gateway</b><small>Accepts the request and returns a request ID</small></div>
+      <div class="arrow" aria-hidden="true">&rarr;</div>
+      <div class="lanes">
+        <div class="lane critical"><b>Critical</b>: direct HTTP call</div>
+        <div class="lane">High queue</div>
+        <div class="lane">Medium queue</div>
+        <div class="lane">Low queue</div>
+      </div>
+      <div class="arrow" aria-hidden="true">&rarr;</div>
+      <div class="node"><b>Core</b><small>Renders the template, picks the channels and records the status</small></div>
+      <div class="arrow" aria-hidden="true">&rarr;</div>
+      <div class="node"><b>Handler</b><small>Calls your provider, and tries the next one if a send fails</small></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What you get</h2>
+    <div class="grid">
+      <div class="card"><h3>Events, not channel code</h3><p>Services name an event and pass data. Channels and wording are managed in NotifyOne.</p></div>
+      <div class="card"><h3>Templates</h3><p>Jinja2 templates for each channel of an event.</p></div>
+      <div class="card"><h3>Provider order</h3><p>Choose which provider is tried first for each channel, and which comes next.</p></div>
+      <div class="card"><h3>Dashboard</h3><p>Manage apps, events, templates and providers, and look up what was sent.</p></div>
+      <div class="card"><h3>Status tracking</h3><p>Every request has an ID you can query for its delivery status.</p></div>
+      <div class="card"><h3>Scale what you need</h3><p>Gateway, Core and Handler are separate services. A Handler can also be deployed per channel.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Providers</h2>
+    <p class="lead">Bring your own accounts.</p>
+    <div class="table">
+      <table>
+        <tr><th>Channel</th><th>Providers</th></tr>
+        <tr><td>Email</td><td>AWS SES, SparkPost</td></tr>
+        <tr><td>SMS</td><td>AWS SNS, Plivo, SMS Country</td></tr>
+        <tr><td>Push</td><td>Firebase Cloud Messaging</td></tr>
+        <tr><td>WhatsApp</td><td>Interakt</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <h2>Quick start</h2>
+    <p class="lead">You need Docker with Compose 2.17 or later.</p>
+<pre><code>git clone --recurse-submodules https://github.com/tata1mg/notifyone.git
+cd notifyone
+docker compose up --build -d</code></pre>
+    <p>Then open the dashboard at <code>http://localhost:8000</code>, add a provider, and create an app and an event. The <a href="https://github.com/tata1mg/notifyone#readme">README</a> has the steps.</p>
+    <p>This setup is for trying NotifyOne out. In production it runs on PostgreSQL, Redis, AWS SQS and AWS S3. Core's API has no authentication, so keep it off untrusted networks.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>The repositories</h2>
+    <div class="grid">
+      <div class="card"><h3><a href="https://github.com/tata1mg/notifyone-gateway">Gateway</a></h3><p>The API your services call.</p></div>
+      <div class="card"><h3><a href="https://github.com/tata1mg/notifyone-core">Core</a></h3><p>Apps, events, templates and logging.</p></div>
+      <div class="card"><h3><a href="https://github.com/tata1mg/notifyone-handler">Handler</a></h3><p>Provider integrations.</p></div>
+      <div class="card"><h3><a href="https://github.com/tata1mg/notifyone-dashboard">Dashboard</a></h3><p>The web interface.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">Built at Tata 1mg. Released under the <a href="https://github.com/tata1mg/notifyone/blob/main/LICENSE">Apache-2.0 license</a>. <a href="https://github.com/tata1mg/notifyone/issues">Report an issue</a> or <a href="https://github.com/tata1mg/notifyone/blob/main/CONTRIBUTING.md">contribute</a>.</div>
+</footer>
+</body>
+</html>
