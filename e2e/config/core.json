@@ -1,0 +1,145 @@
+{
+  "NAME": "notification_core",
+  "HTTP_VERSION": "1.0.0",
+  "HOST": "0.0.0.0",
+  "PORT": 9402,
+  "WORKERS": 1,
+  "DB_CONNECTIONS": {
+    "apps": {
+      "notification_core": {
+        "default_connection": "default",
+        "models": [
+          "app.models.notification_core_db"
+        ]
+      }
+    },
+    "connections": {
+      "default": {
+        "credentials": {
+          "database": "postgres",
+          "host": "postgres",
+          "password": "postgres",
+          "port": 5432,
+          "user": "postgres"
+        },
+        "engine": "tortoise.backends.asyncpg"
+      }
+    }
+  },
+  "DEBUG": true,
+  "APM": {
+    "SERVER_URL": "http://localhost:8200",
+    "ENVIRONMENT": "staging",
+    "ENABLED": false,
+    "SECRET_TOKEN": "",
+    "SERVER_TIMEOUT": "30s",
+    "SPAN_FRAMES_MIN_DURATION": "10ms",
+    "TRANSACTION_SAMPLE_RATE": 0.1
+  },
+  "SUBSCRIBE_NOTIFICATION_STATUS_UPDATES": {
+    "SQS": {
+      "SQS_REGION": "eu-west-2",
+      "SQS_ENDPOINT_URL": "http://moto:5000",
+      "SQS_MAX_CONNECTIONS": 10,
+      "AWS_ACCESS_KEY_ID": "test",
+      "AWS_SECRET_ACCESS_KEY": "test"
+    },
+    "SUBSCRIBE_TO": {
+      "QUEUE_NAME": "e2e-status",
+      "SUBSCRIBERS_COUNT": 1
+    },
+    "SUBSCRIBE_DELAY_SECONDS": 1
+  },
+  "DISPATCH_NOTIFICATION_REQUEST": {
+    "SQS": {
+      "SQS_REGION": "eu-west-2",
+      "SQS_ENDPOINT_URL": "http://moto:5000",
+      "SQS_MAX_CONNECTIONS": 10,
+      "AWS_ACCESS_KEY_ID": "test",
+      "AWS_SECRET_ACCESS_KEY": "test"
+    },
+    "EMAIL": {
+      "ASYNC_CHANNEL": {
+        "QUEUE_NAME": "e2e-email"
+      },
+      "SYNC_CHANNEL": {
+        "HOST": "http://handler:9403"
+      }
+    },
+    "SMS": {
+      "ASYNC_CHANNEL": {
+        "QUEUE_NAME": "e2e-sms"
+      },
+      "SYNC_CHANNEL": {
+        "HOST": "http://handler:9403"
+      }
+    },
+    "PUSH": {
+      "ASYNC_CHANNEL": {
+        "QUEUE_NAME": "e2e-push"
+      },
+      "SYNC_CHANNEL": {
+        "HOST": "http://handler:9403"
+      }
+    },
+    "WHATSAPP": {
+      "ASYNC_CHANNEL": {
+        "QUEUE_NAME": "e2e-whatsapp"
+      },
+      "SYNC_CHANNEL": {
+        "HOST": "http://handler:9403"
+      }
+    }
+  },
+  "CONTENT_LOG": {
+    "S3": {
+      "AWS_REGION": "eu-west-2",
+      "BUCKET_NAME": "e2e-contentlogs",
+      "AWS_ENDPOINT_URL": "http://moto:5000",
+      "MAX_POOL_CONNECTIONS": 5
+    }
+  },
+  "NOTIFICATION_REQUEST": {
+    "SQS": {
+      "SQS_REGION": "eu-west-2",
+      "SQS_ENDPOINT_URL": "http://moto:5000",
+      "SQS_MAX_CONNECTIONS": 10,
+      "AWS_ACCESS_KEY_ID": "test",
+      "AWS_SECRET_ACCESS_KEY": "test"
+    },
+    "SUBSCRIBE_TO": {
+      "HIGH_PRIORITY": {
+        "QUEUE_NAME": "e2e-high_priority",
+        "SUBSCRIBERS_COUNT": 1
+      },
+      "MEDIUM_PRIORITY": {
+        "QUEUE_NAME": "e2e-medium_priority",
+        "SUBSCRIBERS_COUNT": 1
+      },
+      "LOW_PRIORITY": {
+        "QUEUE_NAME": "e2e-low_priority",
+        "SUBSCRIBERS_COUNT": 1
+      }
+    },
+    "SUBSCRIBE_DELAY_SECONDS": 1
+  },
+  "REDIS_CACHE_HOSTS": {
+    "default": {
+      "REDIS_HOST": "redis",
+      "REDIS_PORT": 6379,
+      "LABEL": "global"
+    }
+  },
+  "SENTRY": {
+    "DSN": ""
+  },
+  "TEST_ENVIRONMENT": false,
+  "TEST_ALLOWED_EMAILS": [],
+  "TEST_ALLOWED_MOBILES": [],
+  "PROVIDERS": {
+    "ENCRYPTION": {
+      "KEY": "####@@@@!!!!****",
+      "AES_IV": "****@@@@!!!!####"
+    }
+  }
+}

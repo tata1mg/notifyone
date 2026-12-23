@@ -1,0 +1,76 @@
+name: notifyone-e2e
+
+x-service: &service
+  depends_on:
+    moto-init: { condition: service_completed_successfully }
+
+secrets:
+  ca:
+    file: ${E2E_CA_BUNDLE:-/dev/null}
+
+services:
+  postgres:
+    image: postgres:14.5
+    environment: { POSTGRES_PASSWORD: postgres }
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres"], interval: 2s, retries: 30 }
+
+  redis:
+    image: redis:7-alpine
+
+  moto:
+    image: motoserver/moto:5.0.28
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:5000/moto-api/')"]
+      interval: 2s
+      retries: 30
+
+  moto-init:
+    image: notifyone-e2e-core
+    build:
+      context: ../notifyone-core
+      dockerfile: ../e2e/Dockerfile
+      additional_contexts: { e2e: . }
+      args: { SERVICE: core }
+      secrets: [ca]
+    command: ["python3", "/e2e/init_aws.py"]
+    depends_on:
+      moto: { condition: service_healthy }
+
+  fake-provider:
+    image: notifyone-e2e-core
+    command: ["python3", "/e2e/fake_provider.py"]
+    depends_on:
+      moto-init: { condition: service_completed_successfully }
+    ports: ["127.0.0.1:19500:9500"]
+
+  core:
+    <<: *service
+    image: notifyone-e2e-core
+    command: ["sh", "-c", "python3 database.py upgrade && exec python3 -m app.service"]
+    ports: ["127.0.0.1:19402:9402"]
+    depends_on:
+      moto-init: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  handler:
+    <<: *service
+    image: notifyone-e2e-handler
+    build:
+      context: ../notifyone-handler
+      dockerfile: ../e2e/Dockerfile
+      additional_contexts: { e2e: . }
+      args: { SERVICE: handler }
+      secrets: [ca]
+    ports: ["127.0.0.1:19403:9403"]
+
+  gateway:
+    <<: *service
+    image: notifyone-e2e-gateway
+    build:
+      context: ../notifyone-gateway
+      dockerfile: ../e2e/Dockerfile
+      additional_contexts: { e2e: . }
+      args: { SERVICE: gateway }
+      secrets: [ca]
+    ports: ["127.0.0.1:19401:9401"]
