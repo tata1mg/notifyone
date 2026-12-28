@@ -215,6 +215,19 @@ class SendNotificationTest(unittest.TestCase):
         }, method="PUT")
         self.assert_email_delivered("e2e-email-2", shown["subject"], shown["content"])
 
+    def test_new_event(self):
+        """An event created while everything is running can be sent within seconds."""
+        self.events["new"] = api(CORE + "/event/create", {
+            "app_name": "smoke_app",
+            "event_name": "smoke_new",
+            "priority": "high",
+            "event_type": "transactional",
+            "sms": {"content": "Order {{order_id}} shipped"},
+        })["event_id"]
+        started = time.time()
+        self.assert_delivered("new")
+        self.assertLess(time.time() - started, 60)
+
     def test_high_priority(self):
         self.assert_delivered("high")
 
