@@ -1,7 +1,8 @@
 # End-to-end send test
 
 Runs the quick start stack from the root `docker-compose.yml` without the
-dashboard, adds a fake SMS provider and a fake AWS SES, and sends one SMS per priority and two emails through them.
+dashboard, adds a fake SMS provider, a fake AWS SES and a Mailpit mail server, and sends one SMS per priority and a few emails
+through them.
 Nothing leaves your machine except image and package downloads.
 
 ```bash
@@ -19,10 +20,11 @@ Needs Docker and Python 3.8+. The submodules must be checked out.
 - SMS: the provider receives the rendered text, and Core records the send as `SUCCESS`.
 - Email: the preview renders the template, the same subject and body reach SES, and Core records `SUCCESS`.
   This is repeated after the template is edited and saved. How the email looks in a mail client is not checked.
+- SMTP: a new provider can send a test email at once, and an event's email then arrives over SMTP.
 
 ## Not covered yet
 - Push and WhatsApp.
-- Email with attachments, CC or BCC, and providers other than AWS SES.
+- Email with attachments, CC or BCC, and providers other than AWS SES and SMTP without TLS or login.
 - Provider failover and priority rules.
 - The dashboard.
 - The services' own `Dockerfile`s. The stack builds with `docker/python.Dockerfile`.

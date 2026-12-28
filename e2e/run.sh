@@ -8,9 +8,9 @@ cd "$(dirname "$0")"
 # and image names, so that a running quick start and its data are left alone.
 export COMPOSE_FILE="$(cd .. && pwd)/docker-compose.yml:$(pwd)/compose.yml"
 export COMPOSE_PROJECT_NAME=notifyone-e2e IMAGE_PREFIX=notifyone-e2e
-export GATEWAY_PORT=19401 CORE_PORT=19402 HANDLER_PORT=19403
+export GATEWAY_PORT=19401 CORE_PORT=19402 HANDLER_PORT=19403 MAILPIT_PORT=19425
 export CA_BUNDLE="${CA_BUNDLE:-${E2E_CA_BUNDLE:-}}"
-SERVICES="gateway core handler fake-provider"
+SERVICES="gateway core handler fake-provider mailpit"
 
 cleanup() {
   status=$?

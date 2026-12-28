@@ -30,6 +30,12 @@ services:
       interval: 2s
       retries: 30
 
+  # A mail server that keeps every email it is sent, to try SMTP without an account.
+  # Add an SMTP provider with host "mailpit", port 1025 and security "none".
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports: ["127.0.0.1:${MAILPIT_PORT:-8025}:8025"]
+
   moto-init:
     image: ${IMAGE_PREFIX:-notifyone}-core
     build: { <<: *build, context: ./notifyone-core, args: { SERVICE: core } }

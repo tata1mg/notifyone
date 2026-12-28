@@ -93,12 +93,18 @@ docker compose up --build -d
 | Gateway (send and track notifications) | http://localhost:9401/swagger/ |
 | Core (apps, events, providers) | http://localhost:9402/swagger/ |
 | Handler | http://localhost:9403 |
+| Mailpit (inbox for test emails) | http://localhost:8025 |
+
+To send your first email, with no mail account:
+1. In the dashboard, add a provider: channel Email, provider SMTP, host `mailpit`, port `1025`, security `none`.
+2. Open the provider again and use "Send test email". It appears in Mailpit at http://localhost:8025.
+
+For real delivery, enter your own SMTP server instead.
 
 To send a notification:
-1. Add a provider with your own credentials, and set it as the default for its channel.
-2. Run `docker compose restart handler`, so that the Handler picks the provider up now rather than within 5 minutes.
-3. Create an app and an event.
-4. Call `send-notification` on the Gateway.
+1. Add a provider. The first one of a channel becomes its default, and the Handler picks it up within 30 seconds.
+2. Create an app and an event.
+3. Call `send-notification` on the Gateway.
 
 Stop the stack with `docker compose down`. Add `-v` to also delete the database.
 
