@@ -16,6 +16,7 @@ CORE = "http://127.0.0.1:19402"
 PROVIDER = "http://127.0.0.1:19500"
 HANDLER = "http://127.0.0.1:19403"
 MOTO = "http://127.0.0.1:19501"  # stands in for AWS SES
+MAILPIT = "http://127.0.0.1:19425"  # receives what is sent over SMTP
 TIMEOUT = 90
 
 SENDER = "from@example.com"
@@ -214,6 +215,40 @@ class SendNotificationTest(unittest.TestCase):
             "app_name": "smoke_app", "event_name": "smoke_email", "event_id": template["event_id"],
         }, method="PUT")
         self.assert_email_delivered("e2e-email-2", shown["subject"], shown["content"])
+
+    def test_smtp(self):
+        """A new SMTP provider can be checked and used without restarting anything."""
+        api(CORE + "/dashboard/providers", {
+            "unique_identifier": "mail_catcher",
+            "channel": "email",
+            "provider": "SMTP",
+            "configuration": {"SMTP_HOST": "mailpit", "SMTP_PORT": "1025", "SMTP_SECURITY": "none"},
+        })
+
+        def inbox(subject):
+            messages = json.loads(call(MAILPIT + "/api/v1/messages")[1])["messages"]
+            return [m for m in messages if m["Subject"] == subject]
+
+        def send_test_email():
+            api(CORE + "/dashboard/providers/email/test", {
+                "unique_identifier": "mail_catcher", "to": RECIPIENT, "sender_address": SENDER})
+
+        api(CORE + "/dashboard/settings/default-priority",
+            {"channel": "email", "providers_priority": ["mail_catcher"]})
+        # Also makes the Handler load the new priority straight away.
+        send_test_email()
+        wait_for("the test email", lambda: inbox("NotifyOne test email"), timeout=15)
+
+        request_id = self.send_email("e2e-smtp")
+        message = wait_for("the email over SMTP", lambda: inbox("Order A-1 for Asha"), timeout=45)[0]
+        self.assertEqual([to["Address"] for to in message["To"]], [RECIPIENT])
+        self.assertEqual(message["From"]["Address"], SENDER)
+        html = json.loads(call(f"{MAILPIT}/api/v1/message/{message['ID']}")[1])["HTML"]
+        # test_email may have run first and edited the greeting.
+        self.assertEqual(html.strip().replace("Hello Asha", "Hi Asha"), RENDERED)
+        wait_for("email status SUCCESS", lambda: [
+            r for r in api(f"{CORE}/notifications/{request_id}")["notifications"]
+            if r["channel"] == "email" and r["status"] == "SUCCESS"], timeout=45)
 
     def test_high_priority(self):
         self.assert_delivered("high")
