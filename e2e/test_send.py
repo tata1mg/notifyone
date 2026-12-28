@@ -8,20 +8,33 @@ import subprocess
 import time
 import unittest
 import urllib.error
+import urllib.parse
 import urllib.request
 
 GATEWAY = "http://127.0.0.1:19401"
 CORE = "http://127.0.0.1:19402"
 PROVIDER = "http://127.0.0.1:19500"
 HANDLER = "http://127.0.0.1:19403"
+MOTO = "http://127.0.0.1:19501"  # stands in for AWS SES
 TIMEOUT = 90
 
+SENDER = "from@example.com"
+RECIPIENT = "to@example.com"
+SUBJECT = "Order {{ order_id }} for {{ name }}"
+TEMPLATE = ("<html><body><h1>Hi {{ name }}</h1><ul>"
+            "{% for item in line_items %}<li>{{ item.title }}: {{ item.price }}</li>{% endfor %}"
+            "</ul></body></html>")
+DATA = {"order_id": "A-1", "name": "Asha",
+        "line_items": [{"title": "Tea", "price": 90}, {"title": "Cup", "price": 40}]}
+RENDERED = "<html><body><h1>Hi Asha</h1><ul><li>Tea: 90</li><li>Cup: 40</li></ul></body></html>"
 
-def call(url, payload=None):
+
+def call(url, payload=None, method=None):
     request = urllib.request.Request(
         url,
         data=None if payload is None else json.dumps(payload).encode(),
         headers={"Content-Type": "application/json"},
+        method=method,
     )
     try:
         with urllib.request.urlopen(request, timeout=15) as response:
@@ -30,11 +43,26 @@ def call(url, payload=None):
         return error.code, error.read().decode()
 
 
-def api(url, payload=None):
-    status, body = call(url, payload)
+def api(url, payload=None, method=None):
+    status, body = call(url, payload, method)
     if status != 200:
         raise AssertionError(f"{url} returned {status}: {body}")
     return json.loads(body)["data"]
+
+
+def verify_sender():
+    """SES only sends from addresses it has verified."""
+    request = urllib.request.Request(
+        MOTO,
+        data=urllib.parse.urlencode({"Action": "VerifyEmailIdentity", "EmailAddress": SENDER}).encode(),
+        headers={"Authorization": "AWS4-HMAC-SHA256 Credential=test/20260101/eu-west-2/ses/aws4_request, "
+                                  "SignedHeaders=host, Signature=test"},
+    )
+    urllib.request.urlopen(request, timeout=15).close()
+
+
+def sent_emails():
+    return json.loads(call(MOTO + "/moto-api/data.json")[1]).get("ses", {}).get("Message", [])
 
 
 def wait_for(what, probe, timeout=TIMEOUT):
@@ -83,6 +111,22 @@ class SendNotificationTest(unittest.TestCase):
                 "event_type": "transactional",
                 "sms": {"content": "Order {{order_id}} shipped"},
             })["event_id"]
+        verify_sender()
+        api(CORE + "/dashboard/providers", {
+            "unique_identifier": "fake_email",
+            "channel": "email",
+            "provider": "AWS_SES",
+            "configuration": {"AWS_REGION": "eu-west-2"},
+        })
+        api(CORE + "/dashboard/settings/default-priority",
+            {"channel": "email", "providers_priority": ["fake_email"]})
+        cls.events["email"] = api(CORE + "/event/create", {
+            "app_name": "smoke_app",
+            "event_name": "smoke_email",
+            "priority": "high",
+            "event_type": "transactional",
+            "email": {"subject": SUBJECT, "content": TEMPLATE, "description": "smoke"},
+        })["event_id"]
         # The Handler reads provider settings at startup, then every 5 minutes.
         cls.restart_handler()
         wait_for("handler", lambda: call(HANDLER + "/ping")[0] in (200, 404))
@@ -116,6 +160,60 @@ class SendNotificationTest(unittest.TestCase):
             return [r for r in rows if r["channel"] == "sms" and r["status"] == "SUCCESS"]
 
         wait_for(f"{priority} status SUCCESS", succeeded, timeout=45)
+
+    def send_email(self, source_identifier):
+        payload = {
+            "event_id": int(self.events["email"]),
+            "source_identifier": source_identifier,
+            "to": {"email": [RECIPIENT]},
+            "body": DATA,
+        }
+        return wait_for("gateway to accept the email",
+                        lambda: api(GATEWAY + "/send-notification", payload))["request_id"]
+
+    def assert_email_delivered(self, source_identifier, subject, body):
+        """The email that reaches SES, and the status Core records for it."""
+        request_id = self.send_email(source_identifier)
+
+        def delivered():
+            return [m for m in sent_emails() if m["body"] == body]
+
+        def rows():
+            return [r for r in api(f"{CORE}/notifications/{request_id}")["notifications"]
+                    if r["channel"] == "email"]
+
+        try:
+            message = wait_for("SES to receive the email", delivered, timeout=45)[0]
+        except AssertionError:
+            raise AssertionError(f"not sent as expected.\nSES has: {sent_emails()}\nCore has: {rows()}")
+        self.assertEqual(message["subject"], subject)
+        self.assertEqual(message["destinations"]["ToAddresses"], [RECIPIENT])
+        self.assertIn(SENDER, message["source"])
+        wait_for("email status SUCCESS",
+                 lambda: [r for r in rows() if r["status"] == "SUCCESS"], timeout=45)
+
+    def test_email(self):
+        """What the dashboard previews is what gets delivered, before and after an edit."""
+        template = api(f"{CORE}/events?channel=email&event_name=smoke_email")["email"][0]
+
+        def preview(content):
+            return api(CORE + "/email/template/preview", {
+                "id": template["id"], "subject": SUBJECT, "content": content, "data": DATA,
+            })["previews"]
+
+        shown = preview(TEMPLATE)
+        self.assertEqual(shown, {"subject": "Order A-1 for Asha", "content": RENDERED})
+        self.assert_email_delivered("e2e-email-1", shown["subject"], shown["content"])
+
+        # Save an edit the way the dashboard does: preview it, then update.
+        edited = TEMPLATE.replace("Hi {{ name }}", "Hello {{ name }}")
+        shown = preview(edited)
+        self.assertEqual(shown["content"], RENDERED.replace("Hi Asha", "Hello Asha"))
+        api(CORE + "/email/template", {
+            "id": template["id"], "subject": SUBJECT, "content": edited, "data": DATA,
+            "app_name": "smoke_app", "event_name": "smoke_email", "event_id": template["event_id"],
+        }, method="PUT")
+        self.assert_email_delivered("e2e-email-2", shown["subject"], shown["content"])
 
     def test_high_priority(self):
         self.assert_delivered("high")
