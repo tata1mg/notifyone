@@ -263,7 +263,6 @@ class SendNotificationTest(unittest.TestCase):
         self.assert_delivered("new")
         self.assertLess(time.time() - started, 60)
 
-
     def test_high_priority(self):
         self.assert_delivered("high")
 
