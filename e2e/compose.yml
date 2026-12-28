@@ -1,5 +1,15 @@
 # Added to the root docker-compose.yml by run.sh. Paths are relative to the root.
 services:
+  # AWS SES is played by moto. The test reads the sent emails from it.
+  moto:
+    ports: ["127.0.0.1:19501:5000"]
+
+  handler:
+    environment:
+      AWS_ENDPOINT_URL_SES: http://moto:5000
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+
   fake-provider:
     image: notifyone-e2e-fake-provider
     build:
