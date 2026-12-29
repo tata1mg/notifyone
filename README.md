@@ -101,6 +101,17 @@ To send your first email, with no mail account:
 
 For real delivery, enter your own SMTP server instead.
 
+### Email templates
+
+Write email templates in [MJML](https://documentation.mjml.io) for layouts that work across mail clients and phones, or in plain HTML. Both take Jinja, such as `{{ name }}` and `{% for item in items %}`. Preview shows exactly what will be sent.
+
+A part shared by several emails, such as a footer, is saved as an include and used with `{% include "footer" %}`:
+
+```bash
+curl http://localhost:9402/email/include/template -H 'Content-Type: application/json' \
+  -d '{"name": "footer", "content": "<mj-section><mj-column><mj-text>Thanks</mj-text></mj-column></mj-section>"}'
+```
+
 To send a notification:
 1. Add a provider. The first one of a channel becomes its default, and the Handler picks it up within 30 seconds.
 2. Create an app and an event.

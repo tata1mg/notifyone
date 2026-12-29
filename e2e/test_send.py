@@ -29,6 +29,11 @@ DATA = {"order_id": "A-1", "name": "Asha",
         "line_items": [{"title": "Tea", "price": 90}, {"title": "Cup", "price": 40}]}
 RENDERED = "<html><body><h1>Hi Asha</h1><ul><li>Tea: 90</li><li>Cup: 40</li></ul></body></html>"
 
+MJML = ('<mjml><mj-body><mj-section><mj-column><mj-text>Hi {{ name }}</mj-text>'
+        '{% for item in line_items %}<mj-text>{{ item.title }}: {{ item.price }}</mj-text>{% endfor %}'
+        '</mj-column></mj-section>{% include "smoke_footer" %}</mj-body></mjml>')
+FOOTER = '<mj-section><mj-column><mj-text>Thanks from {{ name }}\'s shop</mj-text></mj-column></mj-section>'
+
 
 def call(url, payload=None, method=None):
     request = urllib.request.Request(
@@ -128,6 +133,16 @@ class SendNotificationTest(unittest.TestCase):
             "event_type": "transactional",
             "email": {"subject": SUBJECT, "content": TEMPLATE, "description": "smoke"},
         })["event_id"]
+        # Created here, as Core caches the event list the Gateway reads for 5 minutes.
+        cls.footer_id = api(CORE + "/email/include/template",
+                            {"name": "smoke_footer", "content": FOOTER})["id"]
+        cls.events["mjml"] = api(CORE + "/event/create", {
+            "app_name": "smoke_app",
+            "event_name": "smoke_mjml",
+            "priority": "high",
+            "event_type": "transactional",
+            "email": {"subject": SUBJECT, "content": MJML, "description": "smoke"},
+        })["event_id"]
         # The Handler reads provider settings at startup, then every 5 minutes.
         cls.restart_handler()
         wait_for("handler", lambda: call(HANDLER + "/ping")[0] in (200, 404))
@@ -162,9 +177,9 @@ class SendNotificationTest(unittest.TestCase):
 
         wait_for(f"{priority} status SUCCESS", succeeded, timeout=45)
 
-    def send_email(self, source_identifier):
+    def send_email(self, source_identifier, event_id=None):
         payload = {
-            "event_id": int(self.events["email"]),
+            "event_id": int(event_id or self.events["email"]),
             "source_identifier": source_identifier,
             "to": {"email": [RECIPIENT]},
             "body": DATA,
@@ -172,9 +187,9 @@ class SendNotificationTest(unittest.TestCase):
         return wait_for("gateway to accept the email",
                         lambda: api(GATEWAY + "/send-notification", payload))["request_id"]
 
-    def assert_email_delivered(self, source_identifier, subject, body):
+    def assert_email_delivered(self, source_identifier, subject, body, event_id=None):
         """The email that reaches SES, and the status Core records for it."""
-        request_id = self.send_email(source_identifier)
+        request_id = self.send_email(source_identifier, event_id)
 
         def delivered():
             return [m for m in sent_emails() if m["body"] == body]
@@ -215,6 +230,41 @@ class SendNotificationTest(unittest.TestCase):
             "app_name": "smoke_app", "event_name": "smoke_email", "event_id": template["event_id"],
         }, method="PUT")
         self.assert_email_delivered("e2e-email-2", shown["subject"], shown["content"])
+
+    def test_mjml(self):
+        """An MJML email with a shared footer is delivered as previewed, also after the footer changes."""
+        footer_id, event_id = self.footer_id, self.events["mjml"]
+        template = api(f"{CORE}/events?channel=email&event_name=smoke_mjml")["email"][0]
+        self.assertEqual(template["includes"], [{"id": footer_id, "name": "smoke_footer"}])
+
+        def preview(template_id, content):
+            return api(CORE + "/email/template/preview", {
+                "id": template_id, "subject": SUBJECT, "content": content, "data": DATA,
+            })["previews"]
+
+        shown = preview(template["id"], MJML)
+        for text in ("<!doctype html>", "Hi Asha", "Cup: 40", "Thanks from Asha"):
+            self.assertIn(text, shown["content"])
+        self.assertNotIn("<mj-", shown["content"])
+        self.assert_email_delivered("e2e-mjml-1", shown["subject"], shown["content"],
+                                    event_id=event_id)
+
+        # Editing the footer previews every email that includes it.
+        edited = FOOTER.replace("Thanks from", "Regards from")
+        shown = preview(footer_id, edited)
+        self.assertEqual(len(shown), 1)
+        self.assertIn("Regards from Asha", shown[0]["content"])
+        api(CORE + "/email/template", {
+            "id": footer_id, "subject": SUBJECT, "content": edited, "data": DATA,
+        }, method="PUT")
+        self.assert_email_delivered("e2e-mjml-2", shown[0]["subject"], shown[0]["content"],
+                                    event_id=event_id)
+
+        status, body = call(CORE + "/email/template/preview", {
+            "id": template["id"], "subject": SUBJECT, "data": DATA,
+            "content": '<mjml><mj-body>{% include "nope" %}</mj-body></mjml>'})
+        self.assertEqual(status, 400, body)
+        self.assertIn('no include named', body)
 
     def test_smtp(self):
         """A new SMTP provider can be checked and used without restarting anything."""

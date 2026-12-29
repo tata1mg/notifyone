@@ -20,6 +20,7 @@ Needs Docker and Python 3.8+. The submodules must be checked out.
 - SMS: the provider receives the rendered text, and Core records the send as `SUCCESS`.
 - Email: the preview renders the template, the same subject and body reach SES, and Core records `SUCCESS`.
   This is repeated after the template is edited and saved. How the email looks in a mail client is not checked.
+- MJML: an email with a shared include is delivered as previewed, also after the include is edited.
 - SMTP: a new provider can send a test email at once, and an event's email then arrives over SMTP.
 
 ## Not covered yet
