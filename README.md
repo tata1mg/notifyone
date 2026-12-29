@@ -70,6 +70,8 @@ The NotifyOne system has been seen as an integration of it's four core component
 - Gateway, Core and Handlers can be scaled independently based on needs.
 
 ## 🚀 Getting Started
+
+> **Keep NotifyOne on a private network.** The services and the dashboard have no login or API authentication, so do not expose them to the internet. See [SECURITY.md](SECURITY.md).
 #### Tools & Technologies you need before getting started 
 - Postgres DB
 - Redis
