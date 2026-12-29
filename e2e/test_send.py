@@ -300,6 +300,19 @@ class SendNotificationTest(unittest.TestCase):
             r for r in api(f"{CORE}/notifications/{request_id}")["notifications"]
             if r["channel"] == "email" and r["status"] == "SUCCESS"], timeout=45)
 
+    def test_new_event(self):
+        """An event created while everything is running can be sent within seconds."""
+        self.events["new"] = api(CORE + "/event/create", {
+            "app_name": "smoke_app",
+            "event_name": "smoke_new",
+            "priority": "high",
+            "event_type": "transactional",
+            "sms": {"content": "Order {{order_id}} shipped"},
+        })["event_id"]
+        started = time.time()
+        self.assert_delivered("new")
+        self.assertLess(time.time() - started, 60)
+
     def test_high_priority(self):
         self.assert_delivered("high")
 
