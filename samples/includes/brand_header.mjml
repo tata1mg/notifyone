@@ -1,0 +1,6 @@
+<mj-section background-color="#0f766e" padding="16px 0">
+  <mj-column>
+    <mj-text color="#ffffff" font-size="20px" font-weight="bold">Demo Shop</mj-text>
+    <mj-text color="#ccfbf1">{{ heading }}</mj-text>
+  </mj-column>
+</mj-section>

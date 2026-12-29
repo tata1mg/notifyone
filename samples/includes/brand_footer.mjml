@@ -1,0 +1,9 @@
+<mj-section padding-top="0">
+  <mj-column>
+    <mj-divider border-color="#e5e7eb" border-width="1px" />
+    <mj-text font-size="12px" color="#6b7280" align="center">
+      Questions? Write to support@example.com<br />
+      Demo Shop, 1 Market Street
+    </mj-text>
+  </mj-column>
+</mj-section>

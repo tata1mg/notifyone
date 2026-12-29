@@ -1,0 +1,6 @@
+<mj-attributes>
+  <mj-all font-family="Helvetica, Arial, sans-serif" />
+  <mj-text font-size="14px" line-height="1.5" color="#1f2937" />
+  <mj-section background-color="#ffffff" />
+  <mj-button background-color="#0f766e" border-radius="6px" />
+</mj-attributes>

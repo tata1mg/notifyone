@@ -1,0 +1,20 @@
+<mjml>
+  <mj-head>{% include "brand_styles" %}</mj-head>
+  <mj-body background-color="#f3f4f6">
+    {% set heading = "Your order is confirmed" %}
+    {% include "brand_header" %}
+    <mj-section>
+      <mj-column>
+        <mj-text>Hi {{ name }}, thanks for your order <b>{{ order_id }}</b>.</mj-text>
+      </mj-column>
+    </mj-section>
+    {% set total_label = "You paid" %}
+    {% include "price_summary" %}
+    <mj-section padding-top="0">
+      <mj-column>
+        <mj-button href="https://example.com/orders/{{ order_id }}">Track order</mj-button>
+      </mj-column>
+    </mj-section>
+    {% include "brand_footer" %}
+  </mj-body>
+</mjml>

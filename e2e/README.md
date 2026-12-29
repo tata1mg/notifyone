@@ -21,6 +21,7 @@ Needs Docker and Python 3.8+. The submodules must be checked out.
 - Email: the preview renders the template, the same subject and body reach SES, and Core records `SUCCESS`.
   This is repeated after the template is edited and saved. How the email looks in a mail client is not checked.
 - MJML: an email with a shared include is delivered as previewed, also after the include is edited.
+- Samples: the quick start's sample emails load and arrive, and a component in use cannot be deleted.
 - SMTP: a new provider can send a test email at once, and an event's email then arrives over SMTP.
 
 ## Not covered yet

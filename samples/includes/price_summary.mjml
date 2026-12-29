@@ -1,0 +1,42 @@
+{# Needs line_items (title, qty, price). Optional: discount, delivery_fee, tax_rate, total_label. #}
+{% set totals = namespace(subtotal=0) %}
+{% for item in line_items %}{% set totals.subtotal = totals.subtotal + item.qty * item.price %}{% endfor %}
+{% set off = discount | default(0) %}
+{% set fee = delivery_fee | default(0) %}
+{% set tax = (totals.subtotal - off) * (tax_rate | default(0)) / 100 %}
+<mj-section padding-top="0">
+  <mj-column>
+    <mj-table font-size="14px">
+      <tr style="border-bottom:1px solid #e5e7eb;text-align:left;color:#6b7280">
+        <th>Item</th><th style="text-align:right">Qty</th><th style="text-align:right">Amount</th>
+      </tr>
+      {% for item in line_items %}
+      <tr>
+        <td>{{ item.title }}</td>
+        <td style="text-align:right">{{ item.qty }}</td>
+        <td style="text-align:right">&#8377;{{ "%.2f" | format(item.qty * item.price) }}</td>
+      </tr>
+      {% endfor %}
+      <tr style="border-top:1px solid #e5e7eb">
+        <td colspan="2">Subtotal</td>
+        <td style="text-align:right">&#8377;{{ "%.2f" | format(totals.subtotal) }}</td>
+      </tr>
+      {% if off %}
+      <tr style="color:#0f766e">
+        <td colspan="2">Discount</td>
+        <td style="text-align:right">-&#8377;{{ "%.2f" | format(off) }}</td>
+      </tr>
+      {% endif %}
+      {% if fee %}
+      <tr><td colspan="2">Delivery</td><td style="text-align:right">&#8377;{{ "%.2f" | format(fee) }}</td></tr>
+      {% endif %}
+      {% if tax %}
+      <tr><td colspan="2">Tax ({{ tax_rate }}%)</td><td style="text-align:right">&#8377;{{ "%.2f" | format(tax) }}</td></tr>
+      {% endif %}
+      <tr style="border-top:2px solid #1f2937;font-weight:bold">
+        <td colspan="2">{{ total_label | default("Total") }}</td>
+        <td style="text-align:right">&#8377;{{ "%.2f" | format(totals.subtotal - off + fee + tax) }}</td>
+      </tr>
+    </mj-table>
+  </mj-column>
+</mj-section>

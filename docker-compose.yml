@@ -36,6 +36,17 @@ services:
     image: axllent/mailpit:v1.35.1
     ports: ["127.0.0.1:${MAILPIT_PORT:-8025}:8025"]
 
+  # Loads a sample app, shared email components and two emails, once. SAMPLES=0 to start empty.
+  samples:
+    image: ${IMAGE_PREFIX:-notifyone}-samples
+    build: ./samples
+    environment: { SAMPLES: "${SAMPLES:-1}" }
+    depends_on:
+      core: { condition: service_healthy }
+      handler: { condition: service_started }
+      gateway: { condition: service_started }
+      mailpit: { condition: service_started }
+
   moto-init:
     image: ${IMAGE_PREFIX:-notifyone}-core
     build: { <<: *build, context: ./notifyone-core, args: { SERVICE: core } }
