@@ -1,0 +1,15 @@
+<mjml>
+  <mj-head>{% include "brand_styles" %}</mj-head>
+  <mj-body background-color="#f3f4f6">
+    {% set heading = "Your refund is on its way" %}
+    {% include "brand_header" %}
+    <mj-section>
+      <mj-column>
+        <mj-text>Hi {{ name }}, we have refunded these items from order <b>{{ order_id }}</b>. The money reaches your {{ refund_method }} in {{ refund_days }} days.</mj-text>
+      </mj-column>
+    </mj-section>
+    {% set total_label = "Refund total" %}
+    {% include "price_summary" %}
+    {% include "brand_footer" %}
+  </mj-body>
+</mjml>

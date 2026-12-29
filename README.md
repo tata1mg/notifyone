@@ -95,7 +95,14 @@ docker compose up --build -d
 | Handler | http://localhost:9403 |
 | Mailpit (inbox for test emails) | http://localhost:8025 |
 
-To send your first email, with no mail account:
+The quick start loads a sample app, `demo_shop`, with two emails built from shared components. Within a minute:
+- http://localhost:8025 shows both emails, delivered.
+- In the dashboard, Events > Email Components lists the header, footer, styles and price summary. Edit one and preview it to see every email that uses it.
+- Events > Templates > Email opens the emails themselves.
+
+Start with `SAMPLES=0 docker compose up --build -d` for an empty install. The files are in `samples/`.
+
+To set up your own provider, with no mail account:
 1. In the dashboard, add a provider: channel Email, provider SMTP, host `mailpit`, port `1025`, security `none`.
 2. Open the provider again and use "Send test email". It appears in Mailpit at http://localhost:8025.
 
@@ -105,12 +112,7 @@ For real delivery, enter your own SMTP server instead.
 
 Write email templates in [MJML](https://documentation.mjml.io) for layouts that work across mail clients and phones, or in plain HTML. Both take Jinja, such as `{{ name }}` and `{% for item in items %}`. Preview shows exactly what will be sent.
 
-A part shared by several emails, such as a footer, is saved as an include and used with `{% include "footer" %}`:
-
-```bash
-curl http://localhost:9402/email/include/template -H 'Content-Type: application/json' \
-  -d '{"name": "footer", "content": "<mj-section><mj-column><mj-text>Thanks</mj-text></mj-column></mj-section>"}'
-```
+A part shared by several emails, such as a footer, is a component. Create and edit them in the dashboard under Events > Email Components, and use them with `{% include "footer" %}`. A component sees the email's data and anything the email sets before including it.
 
 To send a notification:
 1. Add a provider. The first one of a channel becomes its default, and the Handler picks it up within 30 seconds.

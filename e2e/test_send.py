@@ -266,6 +266,36 @@ class SendNotificationTest(unittest.TestCase):
         self.assertEqual(status, 400, body)
         self.assertIn('no include named', body)
 
+    def test_samples(self):
+        """The quick start's samples load, arrive, and load only once."""
+        api(CORE + "/dashboard/providers", {
+            "unique_identifier": "demo_mailpit", "channel": "email", "provider": "SMTP",
+            "configuration": {"SMTP_HOST": "mailpit", "SMTP_PORT": "1025", "SMTP_SECURITY": "none"}})
+        api(CORE + "/dashboard/settings/default-priority",
+            {"channel": "email", "providers_priority": ["demo_mailpit"]})
+
+        def load():
+            run = subprocess.run(["docker", "compose", "run", "--rm", "--no-deps", "-T", "samples"],
+                                 cwd=os.path.dirname(os.path.abspath(__file__)), capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            return run.stdout
+
+        self.assertIn("Loaded and sent", load())
+
+        def subjects():
+            return {m["Subject"] for m in json.loads(call(MAILPIT + "/api/v1/messages")[1])["messages"]}
+
+        wait_for("the sample emails", lambda: {
+            "Order A-1001 confirmed", "Refund for order A-1001"} <= subjects(), timeout=45)
+        self.assertIn("already loaded", load())
+
+        components = {c["name"]: c for c in api(CORE + "/email/include/template")["components"]}
+        header = components["brand_header"]
+        self.assertEqual(sorted(e["event_name"] for e in header["used_by"]),
+                         ["order_confirmed", "refund_processed"])
+        status, body = call(f"{CORE}/email/include/template/{header['id']}", method="DELETE")
+        self.assertEqual(status, 400, body)
+
     def test_smtp(self):
         """A new SMTP provider can be checked and used without restarting anything."""
         api(CORE + "/dashboard/providers", {

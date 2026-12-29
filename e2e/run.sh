@@ -21,6 +21,6 @@ cleanup() {
 trap cleanup EXIT
 
 docker compose down -v --remove-orphans >/dev/null 2>&1
-docker compose build moto-init $SERVICES
+docker compose build moto-init samples $SERVICES
 docker compose up -d $SERVICES
 python3 test_send.py
