@@ -5,6 +5,16 @@ services:
     ports: ["127.0.0.1:19501:5000"]
 
   handler:
+    # Slack is played by the fake provider.
+    command:
+      - python3
+      - -c
+      - |
+        import json, os
+        config = json.load(open("config.json"))
+        config["SLACK_API_URL"] = "http://fake-provider:9500"
+        json.dump(config, open("config.json", "w"))
+        os.execvp("python3", ["python3", "-m", "app.service"])
     environment:
       AWS_ENDPOINT_URL_SES: http://moto:5000
       AWS_ACCESS_KEY_ID: test

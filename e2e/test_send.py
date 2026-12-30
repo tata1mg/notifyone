@@ -84,6 +84,12 @@ def wait_for(what, probe, timeout=TIMEOUT):
     raise AssertionError(f"timed out waiting for {what} (last error: {last})")
 
 
+SLACK_TEMPLATE = json.dumps({
+    "text": "Order {{ order_id }}",
+    "blocks": [{"type": "section", "text": {"type": "mrkdwn", "text": "*{{ name }}* placed order {{ order_id }}"}}],
+})
+
+
 class SendNotificationTest(unittest.TestCase):
     events = {}
 
@@ -143,6 +149,22 @@ class SendNotificationTest(unittest.TestCase):
             "event_type": "transactional",
             "email": {"subject": SUBJECT, "content": MJML, "description": "smoke"},
         })["event_id"]
+        api(CORE + "/dashboard/providers", {
+            "unique_identifier": "fake_slack",
+            "channel": "slack",
+            "provider": "SLACK",
+            "configuration": {"SLACK_BOT_TOKEN": "xoxb-test"},
+        })
+        api(CORE + "/dashboard/settings/default-priority",
+            {"channel": "slack", "providers_priority": ["fake_slack"]})
+        for priority in ("critical", "high"):
+            cls.events[f"slack_{priority}"] = api(CORE + "/event/create", {
+                "app_name": "smoke_app",
+                "event_name": f"smoke_slack_{priority}",
+                "priority": priority,
+                "event_type": "transactional",
+                "slack": {"content": SLACK_TEMPLATE},
+            })["event_id"]
         # The Handler reads provider settings at startup, then every 5 minutes.
         cls.restart_handler()
         wait_for("handler", lambda: call(HANDLER + "/ping")[0] in (200, 404))
@@ -329,6 +351,36 @@ class SendNotificationTest(unittest.TestCase):
         wait_for("email status SUCCESS", lambda: [
             r for r in api(f"{CORE}/notifications/{request_id}")["notifications"]
             if r["channel"] == "email" and r["status"] == "SUCCESS"], timeout=45)
+
+    def test_slack(self):
+        """A Slack event reaches the channel named in the request, on the queued and the direct path."""
+        api(CORE + "/dashboard/providers/slack/test", {"unique_identifier": "fake_slack", "to": "#ops"})
+        status, body = call(CORE + "/dashboard/providers/slack/test",
+                            {"unique_identifier": "fake_slack", "to": "#missing"})
+        self.assertEqual(status, 400, body)
+        self.assertIn("no such channel", body)
+
+        # A quote in the data must not break the JSON of the template.
+        data = {"order_id": "S-1", "name": 'Asha "A"'}
+        preview = api(CORE + "/slack/template/preview", {"content": SLACK_TEMPLATE, "data": data})
+        self.assertEqual(json.loads(preview)["blocks"][0]["text"]["text"], '*Asha "A"* placed order S-1')
+
+        for priority in ("high", "critical"):
+            payload = {
+                "event_id": int(self.events[f"slack_{priority}"]),
+                "source_identifier": f"e2e-slack-{priority}",
+                "to": {"slack": [f"#{priority}"]},
+                "body": data,
+            }
+            request_id = wait_for("gateway to accept the Slack message",
+                                  lambda: api(GATEWAY + "/send-notification", payload))["request_id"]
+            message = wait_for(f"Slack to receive {priority}", lambda: [
+                m for m in json.loads(call(PROVIDER + "/slack")[1]) if m["channel"] == f"#{priority}"],
+                timeout=45)[0]
+            self.assertEqual(message["blocks"][0]["text"]["text"], '*Asha "A"* placed order S-1')
+            wait_for("Slack status SUCCESS", lambda: [
+                r for r in api(f"{CORE}/notifications/{request_id}")["notifications"]
+                if r["channel"] == "slack" and r["status"] == "SUCCESS"], timeout=45)
 
     def test_new_event(self):
         """An event created while everything is running can be sent within seconds."""

@@ -21,6 +21,11 @@
         "MAX_MESSAGE": 5,
         "SUBSCRIBERS_COUNT": 1
       },
+      "SLACK": {
+        "QUEUE_NAME": "notifyone-slack",
+        "MAX_MESSAGES": 5,
+        "SUBSCRIBERS_COUNT": 1
+      },
       "PUSH": {
         "QUEUE_NAME": "notifyone-push",
         "MAX_MESSAGES": 5,
@@ -56,7 +61,8 @@
     "SMS",
     "EMAIL",
     "PUSH",
-    "WHATSAPP"
+    "WHATSAPP",
+    "SLACK"
   ],
   "NOTIFYONE_CORE": {
     "HOST": "http://core:9402",

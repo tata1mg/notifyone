@@ -1,8 +1,8 @@
 # End-to-end send test
 
 Runs the quick start stack from the root `docker-compose.yml` without the
-dashboard, adds a fake SMS provider, a fake AWS SES and a Mailpit mail server, and sends one SMS per priority and a few emails
-through them.
+dashboard, adds a fake SMS provider and Slack, a fake AWS SES and a Mailpit mail server, and sends one SMS per priority, a few
+emails and two Slack messages through them.
 Nothing leaves your machine except image and package downloads.
 
 ```bash
@@ -22,6 +22,7 @@ Needs Docker and Python 3.8+. The submodules must be checked out.
   This is repeated after the template is edited and saved. How the email looks in a mail client is not checked.
 - MJML: an email with a shared include is delivered as previewed, also after the include is edited.
 - Samples: the quick start's sample emails load and arrive, and a component in use cannot be deleted.
+- Slack: a test message, a refused one, and an event's blocks with the data filled in, on a queued and a critical priority.
 - SMTP: a new provider can send a test email at once, and an event's email then arrives over SMTP.
 
 ## Not covered yet
