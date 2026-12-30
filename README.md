@@ -11,7 +11,7 @@ The ultimate solution for a scalable, multi-channel notification system
 
 ## ⭐️ Why NotifyOne?
 
-NotifyOne provides an event driven notification system that exposes a unified API to trigger multi channel notifications including Email, Sms, Push and Whatsapp.
+NotifyOne provides an event driven notification system that exposes a unified API to trigger multi channel notifications including Email, Sms, Push, Whatsapp and Slack.
 
 It lets you define an event in the system and configure different channels of notifications for that event.
 
@@ -19,7 +19,7 @@ It lets you define an event in the system and configure different channels of no
 - Event-based notification system.
 - Low, medium, high, and critical priorities for the events to make sure important notifications are prioritized in the system.
 - Built upon open-source tech stack.
-- Supports all the important channels for notifications - email, sms, push, WhatsApp and VoIP (**VoIP to be supported in future releases**).
+- Supports all the important channels for notifications - email, sms, push, WhatsApp, Slack and VoIP (**VoIP to be supported in future releases**).
 - Highly scalable. Decoupled components for different tasks (gateway, rendering, and operator integration are decoupled which enables it to scale different components differently based on need).
 - Easy to set up and integrate - ideal for both stand-alone and container-based deployments
 - Equipped with CMS for creating advanced templates (Uses Jinja2 as templating engine) and reporting. (**WIP - to be released in future releases**)
@@ -44,6 +44,9 @@ If you wish to have a provider for a channel that is not in the list, feel free 
 
 #### :pager: WhatsApp
 - [x] Interakt
+
+#### :speech_balloon: Slack
+- [x] Slack app (bot token)
 
 ## The Architecture
 NotifyOne uses a highly scalable, fault-tolerant architecture. It runs as a group of services that, combined together, work for the best performance.
@@ -113,6 +116,13 @@ For real delivery, enter your own SMTP server instead.
 Write email templates in [MJML](https://documentation.mjml.io) for layouts that work across mail clients and phones, or in plain HTML. Both take Jinja, such as `{{ name }}` and `{% for item in items %}`. Preview shows exactly what will be sent.
 
 A part shared by several emails, such as a footer, is a component. Create and edit them in the dashboard under Events > Email Components, and use them with `{% include "footer" %}`. A component sees the email's data and anything the email sets before including it.
+
+### Slack
+
+1. [Create a Slack app](https://api.slack.com/apps), give its bot the `chat:write` scope, install it to your workspace and copy the bot token (`xoxb-...`). Add `chat:write.public` to post to public channels without being invited. Private channels always need an invite.
+2. In the dashboard, add a provider: channel Slack, with that token. "Send test message" checks it.
+3. Create an event with a Slack template: the message text, or a JSON object with [blocks](https://docs.slack.dev/block-kit/), both with Jinja. In a JSON template, each text is filled in on its own, so quotes in the data are safe.
+4. Name the channel or user in each request: `"to": {"slack": ["#orders"]}`.
 
 To send a notification:
 1. Add a provider. The first one of a channel becomes its default, and the Handler picks it up within 30 seconds.

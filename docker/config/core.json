@@ -74,6 +74,14 @@
         "HOST": "http://handler:9403"
       }
     },
+    "SLACK": {
+      "ASYNC_CHANNEL": {
+        "QUEUE_NAME": "notifyone-slack"
+      },
+      "SYNC_CHANNEL": {
+        "HOST": "http://handler:9403"
+      }
+    },
     "PUSH": {
       "ASYNC_CHANNEL": {
         "QUEUE_NAME": "notifyone-push"
